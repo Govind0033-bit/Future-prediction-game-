@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+
+.screen {
+  display: none;
+  width: 90%;
+  max-width: 400px;
+  padding: 30px 25px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 0 40px rgba(0,0,0,0.6);
+}
+
+.screen.active { display: block; }
+
+h1, h2 { text-align: center; margin-bottom: 15px; }
+h1 { font-size: 24px; color: #ffcc70; text-shadow: 0 0 10px #ffcc70; }
+h2 { font-size: 20px; }
+
+.disclaimer-box {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,165,0,0.3);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 20px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.disclaimer-box p { margin-bottom: 10px; }
+.disclaimer-box strong { color: #ffcc70; }
+
+.disclaimer-end {
+  margin-top: 15px;
+  font-size: 13px;
+  color: #ff9a44;
+  text-align: center;
+  font-style: italic;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  outline: none;
+}
+
+input::placeholder { color: rgba(255,255,255,0.45); }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+.btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(45deg, #ff7b54, #ff5722);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn:hover { opacity: 0.88; }
+.btn:active { transform: scale(0.97); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  margin-top: 10px;
+}
+
+.btn-green {
+  background: linear-gradient(45deg, #11998e, #38ef7d);
+  color: #000;
+}
+
+.btn-done {
+  background: linear-gradient(45deg, #4CAF50, #2e7d32);
+  display: none;
+  animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.loader {
+  text-align: center;
+  font-size: 18px;
+  padding: 20px 0;
+  animation: pulse 1s infinite;
+}
+
+.verify-loader {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.verify-loader .spinner {
+  width: 60px;
+  height: 60px;
+  border: 5px solid rgba(255,255,255,0.15);
+  border-top: 5px solid #ffcc70;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.verify-steps {
+  text-align: left;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+.verify-step {
+  padding: 8px 12px;
+  margin: 6px 0;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.4;
+  transition: opacity 0.5s;
+}
+
+.verify-step.active { opacity: 1; color: #ffcc70; }
+.verify-step.done   { opacity: 1; color: #4CAF50; }
+
+@keyframes pulse {
+  0%   { opacity: 0.4; }
+  50%  { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+.result-section { text-align: center; }
+
+.glow {
+  color: #ffcc70;
+  text-shadow: 0 0 12px #ffcc70;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 15px 0;
+}
+
+.info-row {
+  font-size: 14px;
+  margin: 8px 0;
+  color: rgba(255,255,255,0.85);
+}
+
+.payment-amount {
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffcc70;
+  text-shadow: 0 0 15px #ffcc70;
+  text-align: center;
+  margin: 15px 0 5px;
+}
+
+.payment-sub {
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255,255,255,0.55);
+  margin-bottom: 15px;
+}
+
+.upi-id-box {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,204,112,0.4);
+  border-radius: 12px;
+  padding: 12px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 12px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffcc70;
+}
+
+.copy-btn {
+  background: rgba(255,204,112,0.2);
+  border: none;
+  color: #ffcc70;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.qr-container {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  margin: 10px 0;
+}
+
+.qr-container img { width: 100%; max-width: 200px; }
+
+.or-divider {
+  text-align: center;
+  color: rgba(255,255,255,0.35);
+  font-size: 13px;
+  margin: 12px 0;
+  position: relative;
+}
+
+.or-divider::before, .or-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 42%;
+  height: 1px;
+  background: rgba(255,255,255,0.15);
+}
+
+.or-divider::before { left: 0; }
+.or-divider::after  { right: 0; }
+
+.secure-badge {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 12px;
+}
+
+.disclaimer-box::-webkit-scrollbar { width: 5px; }
+.disclaimer-box::-webkit-scrollbar-track { background: transparent; }
+.disclaimer-box::-webkit-scrollbar-thumb { background: rgba(255,165,0,0.4); border-radius: 5px; }
+
+/* Music toggle button */
+.music-toggle {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: rgba(255,204,112,0.15);
+  border: 1px solid rgba(255,204,112,0.4);
+  color: #ffcc70;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: background 0.2s;
+}
+.music-toggle:hover { background: rgba(255,204,112,0.3); }
+</style>
+</head>
+<body>
+
+<!-- Music Toggle Button -->
+<button class="music-toggle" id="musicToggle" onclick="toggleMusic()" title="Music On/Off"></button>
+
+<!-- SCREEN 1: Disclaimer -->
+<div class="screen active" id="screen-disclaimer">
+  <h1> Future Predictor</h1>
+  <div class="disclaimer-box">
+    <p><strong> Disclaimer & Rules</strong></p>
+    <p>Future Predictor mein aapka swagat hai. Aage badhne se pehle kripya yeh rules dhyan se padhen:</p>
+    <p><strong> Payment Rules:</strong><br>
+    Har prediction ke liye aapko <strong>30₹ pay karne honge</strong>. Payment UPI ke zariye secure tarike se hogi. Payment ke baad hi aapki prediction dikhayi jayegi.</p>
+    <p><strong> Terms & Policies:</strong><br>
+    • Ek baar payment ho jaane ke baad refund nahi hoga.<br>
+    • Har nayi prediction ke liye alag payment karni hogi.<br>
+    • App ka koi bhi data third party ke saath share nahi kiya jayega.<br>
+    • Aap ki umar 18 saal ya usse adhik honi chahiye.</p>
+    <p><strong>⚠️ Important Notice:</strong><br>
+    Is app ki predictions kisi bhi tarah ka professional, financial, medical ya legal advice nahi deti.</p>
+    <p class="disclaimer-end">⭐ Ye prediction sirf entertainment purposes only hai ⭐</p>
+  </div>
+  <button class="btn" onclick="agreeAndContinue()">✅ Agree & Continue</button>
+</div>
+
+<!-- SCREEN 2: Form -->
+<div class="screen" id="screen-form">
+  <h1> Future Predictor</h1>
+  <input type="text" id="name" placeholder="Aapka Naam (Your Name)">
+  <input type="date" id="dob" placeholder="Date of Birth">
+  <input type="text" id="color" placeholder="Pasandida Rang (Favourite Colour)">
+  <input type="text" id="food" placeholder="Pasandida Khana (Favourite Food)">
+  <input type="text" id="wearing" placeholder="Aaj Kya Pehna Hai? (What are you wearing?)">
+  <button class="btn" onclick="goToPayment()">✨ Reveal My Future</button>
+</div>
+
+<!-- SCREEN 3: Payment -->
+<div class="screen" id="screen-payment">
+  <h2> UPI Payment</h2>
+  <div class="payment-amount">₹30</div>
+  <div class="payment-sub">Apni future prediction unlock karne ke liye</div>
+
+  <div class="qr-container">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=8467009086@fam%26pn=FuturePredictor%26am=30%26cu=INR%26tn=FuturePrediction" alt="UPI QR Code">
+  </div>
+
+  <div class="upi-id-box">
+    <span>8467009086@fam</span>
+    <button class="copy-btn" onclick="copyUPI()"> Copy</button>
+  </div>
+
+  <div class="or-divider">OR</div>
+
+  <button class="btn btn-green" onclick="openUPI()"> Pay via UPI App</button>
+  <button class="btn btn-done" id="done-btn" onclick="verifyPayment()">✅ Done Payment</button>
+
+  <button class="btn btn-outline" onclick="playClick(); showScreen('screen-form')">← Wapas Jaao</button>
+  <div class="secure-badge"> Secured by UPI — Direct Bank Transfer</div>
+</div>
+
+<!-- SCREEN 4: Verification Loading -->
+<div class="screen" id="screen-verify">
+  <div class="verify-loader">
+    <div class="spinner"></div>
+    <h2 style="color:#ffcc70; font-size:18px;">Payment Verify Ho Raha Hai...</h2>
+    <p style="font-size:13px; color:rgba(255,255,255,0.5); margin-top:6px;">Kripya wait karein</p>
+    <div class="verify-steps">
+      <div class="verify-step" id="vs1"> Bank se connection establish ho raha hai...</div>
+      <div class="verify-step" id="vs2"> Transaction ID check ki ja rahi hai...</div>
+      <div class="verify-step" id="vs3">✅ Payment confirm ho rahi hai...</div>
+      <div class="verify-step" id="vs4"> Aapki prediction generate ho rahi hai...</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 5: Prediction Loading -->
+<div class="screen" id="screen-loading">
+  <div class="loader">
+    <p style="font-size:40px"></p>
+    <p style="margin-top:15px; font-size:18px;">Payment Verified!</p>
+    <p style="margin-top:8px; font-size:15px; color:#ffcc70;">Aapki cosmic energy read ho rahi hai...</p>
+    <p style="margin-top:6px; font-size:13px; color:rgba(255,255,255,0.5);">Taaron se aapka bhavishya maanga ja raha hai...</p>
+  </div>
+</div>
+
+<!-- SCREEN 6: Result -->
+<div class="screen" id="screen-result">
+  <div class="result-section">
+    <h1> Aapka Bhavishya</h1>
+    <h2 id="welcome" style="color:#ffcc70; font-size:17px; margin-top:5px;"></h2>
+    <p id="ageGroup" style="font-size:12px; color:rgba(255,255,255,0.35); margin-bottom:5px;"></p>
+    <p id="prediction" class="glow"></p>
+    <p id="luckyColor" class="info-row"></p>
+    <p id="luckyNumber" class="info-row"></p>
+    <p id="extra" class="info-row"></p>
+    <button class="btn" onclick="playClick(); shareResult()"> Share Karo</button>
+    <button class="btn btn-outline" onclick="playClick(); tryAgain()"> Try Again</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// AUDIO ENGINE — Web Audio API (no external files needed)
+// ============================================================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let musicPlaying = false;
+let musicNodes = [];
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+// --- Click / UI sound ---
+function playClick() {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.12);
+  } catch(e) {}
+}
+
+// --- Suspense reveal sound (dramatic) ---
+function playSuspenseReveal() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+
+    // Deep rumble
+    const rumble = ctx.createOscillator();
+    const rumbleGain = ctx.createGain();
+    rumble.type = 'sawtooth';
+    rumble.frequency.setValueAtTime(55, now);
+    rumble.frequency.exponentialRampToValueAtTime(30, now + 1.5);
+    rumbleGain.gain.setValueAtTime(0.0, now);
+    rumbleGain.gain.linearRampToValueAtTime(0.25, now + 0.3);
+    rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+    rumble.connect(rumbleGain);
+    rumbleGain.connect(ctx.destination);
+    rumble.start(now);
+    rumble.stop(now + 2);
+
+    // Rising eerie tone
+    const rise = ctx.createOscillator();
+    const riseGain = ctx.createGain();
+    rise.type = 'sine';
+    rise.frequency.setValueAtTime(200, now + 0.2);
+    rise.frequency.exponentialRampToValueAtTime(900, now + 1.4);
+    riseGain.gain.setValueAtTime(0.0, now + 0.2);
+    riseGain.gain.linearRampToValueAtTime(0.15, now + 0.7);
+    riseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+    rise.connect(riseGain);
+    riseGain.connect(ctx.destination);
+    rise.start(now + 0.2);
+    rise.stop(now + 2);
+
+    // High shimmer
+    const shimmer = ctx.createOscillator();
+    const shimmerGain = ctx.createGain();
+    shimmer.type = 'sine';
+    shimmer.frequency.setValueAtTime(1200, now + 1.0);
+    shimmer.frequency.exponentialRampToValueAtTime(2000, now + 1.8);
+    shimmerGain.gain.setValueAtTime(0.0, now + 1.0);
+    shimmerGain.gain.linearRampToValueAtTime(0.12, now + 1.3);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+    shimmer.connect(shimmerGain);
+    shimmerGain.connect(ctx.destination);
+    shimmer.start(now + 1.0);
+    shimmer.stop(now + 2.5);
+  } catch(e) {}
+}
+
+// --- Payment done click sound ---
+function playPaymentDone() {
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.18, now + i * 0.1);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.25);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + i * 0.1);
+      osc.stop(now + i * 0.1 + 0.3);
+    });
+  } catch(e) {}
+}
+
+// --- Mystical background music (looping ambient) ---
+function startBackgroundMusic() {
+  try {
+    const ctx = getAudioCtx();
+    musicPlaying = true;
+    document.getElementById('musicToggle').textContent = '';
+
+    let loopIndex = 0;
+
+    function playLoop() {
+      if (!musicPlaying) return;
+      const now = ctx.currentTime;
+      const duration = 8;
+
+      // Drone base
+      const drone = ctx.createOscillator();
+      const droneGain = ctx.createGain();
+      drone.type = 'sine';
+      drone.frequency.value = 110;
+      droneGain.gain.setValueAtTime(0.0, now);
+      droneGain.gain.linearRampToValueAtTime(0.08, now + 1);
+      droneGain.gain.setValueAtTime(0.08, now + duration - 1);
+      droneGain.gain.linearRampToValueAtTime(0.0, now + duration);
+      drone.connect(droneGain);
+      droneGain.connect(ctx.destination);
+      drone.start(now);
+      drone.stop(now + duration);
+
+      // Eerie pad — alternating notes
+      const padNotes = [220, 246.94, 261.63, 220, 196, 220];
+      padNotes.forEach((freq, i) => {
+        const pad = ctx.createOscillator();
+        const padGain = ctx.createGain();
+        pad.type = 'triangle';
+        pad.frequency.value = freq;
+        const t = now + i * (duration / padNotes.length);
+        padGain.gain.setValueAtTime(0.0, t);
+        padGain.gain.linearRampToValueAtTime(0.06, t + 0.4);
+        padGain.gain.linearRampToValueAtTime(0.0, t + (duration / padNotes.length) + 0.3);
+        pad.connect(padGain);
+        padGain.connect(ctx.destination);
+        pad.start(t);
+        pad.stop(t + (duration / padNotes.length) + 0.5);
+      });
+
+      // High mystery tones
+      const mystNotes = [880, 990, 1046, 880, 830, 740, 880];
+      mystNotes.forEach((freq, i) => {
+        const myst = ctx.createOscillator();
+        const mystGain = ctx.createGain();
+        myst.type = 'sine';
+        myst.frequency.value = freq;
+        const t = now + i * (duration / mystNotes.length) + 0.2;
+        mystGain.gain.setValueAtTime(0.0, t);
+        mystGain.gain.linearRampToValueAtTime(0.035, t + 0.15);
+        mystGain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
+        myst.connect(mystGain);
+        mystGain.connect(ctx.destination);
+        myst.start(t);
+        myst.stop(t + 1);
+      });
+
+      musicNodes.push(drone);
+      loopIndex++;
+      setTimeout(() => { if (musicPlaying) playLoop(); }, (duration - 0.1) * 1000);
+    }
+
+    playLoop();
+  } catch(e) {}
+}
+
+function stopBackgroundMusic() {
+  musicPlaying = false;
+  document.getElementById('musicToggle').textContent = '';
+  musicNodes.forEach(n => { try { n.stop(); } catch(e) {} });
+  musicNodes = [];
+}
+
+function toggleMusic() {
+  if (musicPlaying) {
+    stopBackgroundMusic();
+  } else {
+    startBackgroundMusic();
+  }
+}
+
+// ============================================================
+// APP LOGIC
+// ============================================================
+
+const predictionGroups = {
+  teen: [
+    "Aapki zindagi mein ek aisa dost milne wala hai jo sirf aapko hi samjhega — yeh dosti saalon tak chalegi aur aapko kabhi akela nahi chodegi. Is dosti ko sambhal ke rakhna.",
+    "Padhai mein abhi jo mushkil lag raha hai, woh sirf ek imtehaan hai. Agle kuch mahino mein aapki mehnat rang laayegi aur ek aisa result aayega jo aapke ghar waalon ko bahut proud feel karaayega.",
+    "Ek nayi skill ya hobby sikhnay ka waqt aa gaya hai — music, coding, art ya kuch bhi. Yeh cheez aage jaake aapke liye ek bada raasta kholegi jiska aap abhi andaza bhi nahi laga sakte.",
+    "Social media par aapko jald ek aisa connection milega jo aapki soch badal ke rakh dega. Koi aisa insaan aayega jo aapko inspire karega aur aap soch bhi nahi sakte woh kitna bada faraq laayega.",
+    "Aapke andar ek chhupa hua leader hai — class mein ya group mein jab bhi mauka aaye, aage badho. Log aapki baat sunna chahte hain, bas aapko ek baar apni awaaz uthani hai.",
+    "Kuch hi dino mein ek aisa mauka aayega jo bahut chota lagega, lekin isse ignore mat karna. Yeh chhoti si opportunity aapki zindagi mein ek naya chapter shuru kar sakti hai.",
+    "Aapki creative ability abhi bloom hone wali hai — jo cheez aap banate ho, likhte ho ya sochte ho, use duniya ke saamne rakho. Log aapko pasand karenge, zyada se zyada log.",
+    "Family mein ek member hai jo aapko secretly bahut support karta/karti hai. Unse aaj khulke baat karo — woh aapko samjhenge aur aapki help karna chahte hain.",
+    "Exams mein ek subject mushkil lag raha hai, lekin ek nayi approach try karo — kisi friend se padho ya YouTube se. Is baar ka result aapko khud hairan kar dega.",
+    "Aapka ek sapna hai jo aap darr ke kisi ko batate nahi — woh sapna bilkul sahi hai. Use pursue karo, kyunki aapki umar mein jo bhi sapna dekha jaaye woh zaroor pura hota hai agar mehnat ki jaye.",
+    "Agle 3 mahino mein ek aisi trip ya outing hogi doston ke saath jo zindagi bhar yaad rahegi. Iska ek ek pal enjoy karo aur photos zaroor lo.",
+    "Aapke teacher ya coach aapke andar ek special talent dekh rahe hain — unki baat dhyan se suno. Woh jo keh rahe hain woh aapki zindagi mein ek turning point ban sakta hai.",
+    "Romance ki duniya mein kuch interesting hone wala hai — koi aapko notice karta/karti hai. Apni feelings ko chhupao mat, thoda confident raho aur dekho kya hota hai.",
+    "Sports ya physical activity mein time lagao — aapka body aur mind dono behtar feel karenge. Ek naya sport try karo, aap naturally talented hain ismein.",
+    "Aapke ghar mein ek aisi discussion hogi jisme aapki baat pehli baar seriously li jaayegi. Is chance ko haath se jaane mat do — apni baat clearly rakho.",
+    "Online ya offline, aapko ek aisa mentor milega jo bilkul free mein aapki guidance karega. Yeh mulaqat sirf chance se hogi, par iska faida zaroor uthao.",
+    "Ek close friend ko aapki zaroorat hai — woh kuch keh nahi raha/rahi par aap feel kar sakte ho. Unse milne jao, ek chai piyo saath mein, sab theek ho jaayega.",
+    "Creativity mein invest karo — ek project shuru karo chahe woh blog ho, YouTube channel ho ya koi art. Kuch mahino mein log aapko recognise karne lagenge.",
+    "Aapki ek purani galti jo aapko abhi tak sar pe uthaye hai, uska waqt khatam ho raha hai. Maafi maango ya aage badho — dil halka hoga aur life better lagegi.",
+    "Naye logon se milne ka darr chhodo — ek upcoming event ya gathering mein jaao. Wahan ek aisa insaan milega jo aapki soch se milta julta hoga aur friendship jaldi bani.",
+    "Aapki digital presence — social media, portfolio ya kuch bhi — improve karne ka perfect time aa gaya hai. Thoda effort lagao, results aaenge zaroor.",
+    "Ek book ya movie aapke haath lagne wali hai jo aapki soch ko completely badal degi. Recommend karne wale ki baat suno aur isko zaroor experience karo.",
+    "Health ka khayal rakhna shuru karo — chhoti chhoti healthy habits abhi se daloge toh 10 saal baad bahut farak padega. Body aapka sabse bada asset hai.",
+    "Ek dream school ya college jo aap dil mein rakhte ho — uske liye apply karo. Chance milne ki probability zyada hai jitna aap sochte hain, bas ek baar try zaroor karo.",
+    "Aapka time management bahut improve hone wala hai — ek simple daily routine banao. Sirf 2 hafte follow karo aur aap khud change feel karoge apne andar.",
+    "Kisi bade project ya competition mein participate karo — result chahe jo bhi ho, experience aapko itna kuch sikhayega jo class mein kabhi nahi milega.",
+    "Paise ka pehla lesson seekhna shuru karo — thodi si pocket money bhi save karo. Yeh habit aagey jaake aapko financially bahut aage le jaayegi.",
+    "Ek aisa din aane wala hai jab sab kuch galat lagega — us din ghar pe raho, rest karo aur khud se pyaar karo. Yeh feeling chhoti si hai aur kuch ghanto mein guzar jaayegi.",
+    "Aapke parents ne jo advice di hai recently, usme ek hidden wisdom hai — dobara sochna. Woh galat nahi hain, bas unka andaz alag hai.",
+    "Is saal ke end tak aap itne grow kar chuke honge ki purani photos dekhke khud muskura doge. Jo journey abhi chal rahi hai woh bilkul sahi disha mein hai."
+  ],
+  youngAdult: [
+    "Career mein jo confusion chal rahi hai woh sirf ek phase hai — agle 6 mahino mein ek aisa opportunity aayega jo sab kuch clear kar dega. Uss waqt hichkichao mat, seedha haan kaho.",
+    "Ek relationship mein aap jo nahi bol paaye woh kehna zaroori hai — chahe dosti ho ya romance. Khulke baat karo, kyunki yeh silence sirf problems aur badhata hai.",
+    "Financial life mein ek unexpected income ya bonus aane ki strong possibility hai. Par saath hi ek important financial decision bhi aayega — soch samajhkar lo, jaldi mein mat karo.",
+    "Aapki skill set mein ek aisa area hai jise aap underestimate karte ho — wohi area aapko sabse bada break dilane wala hai. Use recognize karo aur uspar kaam karo.",
+    "Ek purana sapna jo aapne shelf par rakh diya tha woh wapas aane wala hai aapki zindagi mein. Is baar usse seriously lo — circumstances pehle se zyada favorable hain.",
+    "Travel ya kisi naye city mein jaane ka plan bana raha tha jo ruk gaya — woh plan jald hi complete hoga. Yeh trip aapke liye sirf entertainment nahi, ek important life experience hogi.",
+    "Workplace ya college mein ek aisa collaboration hone wala hai jisme aap initially uncomfortable feel karenge. Par yahi collaboration aapki professional life ka best moment ban sakta hai.",
+    "Love life mein kuch stir ho raha hai — koi notice kar raha/rahi hai jo aap sochte bhi nahi. Aankhein kholo, baar baar wahi chehra dikhna coincidence nahi hai.",
+    "Ek close friend ya family member ko aapki help ki zaroorat hai par woh maang nahi sakta. Aap khud pahunch ke poochho — yeh rishta aur mazboot ho jaayega iss ek gesture se.",
+    "Mental health par dhyan do — aap bahar se strong dikhte ho par andar kuch thaka hua hai. Ek baar counselor ya therapist se baat karo, yeh weakness nahi strength hai.",
+    "Ek side hustle ya passion project jo aapne start hi nahi kiya — ab start karne ka time hai. Pehla mahina slow rahega par teen mahine mein real results dikhne shuru honge.",
+    "Aapke network mein ek aisa person hai jo aapko ek badi opportunity de sakta hai. Connect karo, follow up karo — yeh connection aapki career trajectory badal sakti hai.",
+    "Ek important exam, interview ya presentation aane wali hai — aap soch rahe ho ki tayaari kam hai. Yakeen mano, aap soch se zyada prepared ho. Confidence rakhna.",
+    "Apne health routine ko aaj se seriously lo — gym, yoga ya kuch bhi. Yeh sirf body ke liye nahi, aapki mental clarity aur confidence ke liye bhi zaroori hai.",
+    "Aapke parents ko aapki success se zyada aapki happiness ki parwah hai — unse honest baat karo. Woh understanding hain, bas aapko ek baar try karna hai.",
+    "Ek creative venture mein invest karo — photo, writing, music ya business idea. Yeh duniya aapki creativity ko dekh rahi hai, sirf aapko present karna hai.",
+    "Social circle mein kuch toxic energy hai jo aapko drain kar rahi hai. Kuch logon se dheere dheere distance banana aapke liye best decision hoga.",
+    "Ek unexpected jagah se spiritual ya philosophical insight milegi — ek book, conversation ya experience. Yeh aapki life ka perspective completely badal dega.",
+    "Rent ya living situation ko lekar ek positive change aane wali hai. Jo stuck feel ho raha hai woh jald kholne wala hai — wait karo aur ready raho.",
+    "Ek skill sikho jo aap bahut time se avoid kar rahe ho — coding, cooking, investing kuch bhi. 30 din mein jo transformation aayega woh aapko khud surprise karega.",
+    "Aapki zindagi mein ek aisa din aane wala hai jo ordinary lagega par baad mein pata chalega ki woh ek turning point tha. Usse feel karo, miss mat karo.",
+    "Ek decision le lo jo aap bahut dino se postpone kar rahe ho — haan ya na, kuch bhi. Yeh indecision hi aapki energy sabse zyada le rahi hai.",
+    "Ek mentor ya senior se connection banaao — unka experience aapko 5 saal ki mehnat bachayega. Reach out karo, log help karna chahte hain.",
+    "Aapka ek habit — chai zyada ya neend kam — change karo. Yeh ek cheez aapki productivity aur mood dono par bada impact dalegi.",
+    "Love ya friendship mein ek purana wound heal hone wala hai. Koi sorry bolta hai ya aap — par resolution aane wala hai. Dil halka hoga.",
+    "Apni anniversary, birthday ya koi milestone plan karo khud ke liye — celebrate yourself. Khud ki achievements ko recognize karna zaroori hai.",
+    "Ek investment ya savings plan shuru karo — chahe 500 rupee mahine se hi sahi. 1 saal baad jo amount hogi woh aapko ek emergency ya dream ke liye ready karti hai.",
+    "Ek cause ya community work se judo — volunteer, donate ya awareness phailao. Yeh aapki soul ko woh satisfaction dega jo career ya money nahi de sakti.",
+    "Apni digital detox karo ek baar — 1 din sirf offline raho. Aapko realize hoga kitna time aur energy aap screens mein waste karte ho.",
+    "Ek aisa week aane wala hai jab sab kuch ek saath bahut overwhelm lagega. Us time mein breathe karo, ek cheez at a time lo — yeh phase 5-7 din mein khatam ho jaayega."
+  ],
+  middleAge: [
+    "Aapke career mein ek aisa pivot aane wala hai jo pehle risky lagega par 2 saal mein yeh sabse smart decision sabit hoga. Darr ko peeche chhodo, opportunity ko pakdo.",
+    "Ghar ya property se related ek badi news aane wali hai — positive direction mein. Jo plan ruka hua tha woh ab aage badhne wala hai, documents aur paperwork taiyaar rakhein.",
+    "Ek purana investment — financial ya emotional — ab return dene wala hai. Jo kaam aapne saalon pehle kiya tha, uska fal ab milne wala hai.",
+    "Family mein ek celebration aane wali hai jo pure ghar ka mood change kar degi. Yeh event chhota lagega par yaadon mein bada jagah banayega.",
+    "Health routine mein ek important check-up ya screening miss mat karo. Ek chhoti si problem ko abhi pakad lena baad mein badi mehnat se bachayega.",
+    "Ek business ya side income idea jo aap sochte rehte ho — ab start karne ka time aaya. Umar nahi, willpower matter karti hai aur aapke andar woh hai.",
+    "Apne bachon ya younger family members ke saath quality time invest karo — abhi jo bond banayenge woh life-long rahega. Gadgets rakh ke baat karo.",
+    "Ek purana dost ya colleague se contact ho sakta hai unexpected — yeh connection aapke liye personally ya professionally bahut helpful sabit ho sakta hai.",
+    "Financial planning mein ek gap hai jo abhi fill karna zaroori hai. Ek advisor se milein ya online research karein — retirement planning never too late.",
+    "Aap bahut logon ki zimmedari uthate ho, khud ko neglect karte ho. Ek hobby ya activity sirf apne liye shuru karo — aap deserve karte ho yeh time.",
+    "Rishton mein ek patched up relationship complete repair hone wali hai. Dono taraf se effort aa raha hai — is process ko trust karo.",
+    "Leadership role mein ek challenge aayega jo aapko uncomfortable karega. Par yahi challenge prove karega ki aap kitne capable ho — step up karo.",
+    "Spirituality ya introspection ki taraf aapka mann jaa raha hai — is call ko suno. Ek retreat, meditation ya simply nature mein time bitana aapki soul ko heal karega.",
+    "Ek skill upgrade ya certification aapko workplace mein ek significant jump dilane wali hai. Invest karo apni learning mein, yeh ROI sabse achha hoga.",
+    "Ek long pending legal, financial ya administrative matter ab resolve hone wala hai. Jo frustrating process chal rahi thi woh end phase mein hai.",
+    "Apni life mein ek aisa agreement ya partnership aane wali hai jo aapke finances aur life quality dono improve karega. Kuch hi hafte mein clarity aayegi.",
+    "Khana, sleep aur stress management — inme se ek par serious attention do. Yeh teen hi cheezein hain jo aapki next 10 saal ki health decide karengi.",
+    "Ek creative project — writing, cooking, gardening — mein invest karo. Yeh aapko ek identity milegi sirf professional role se alag, jo bahut zaroori hai.",
+    "Aapke workplace mein ek political situation hai — usme sahi side chunna ab zaroori ho gaya hai. Apni gut feeling trust karo, woh sahi disha mein point kar rahi hai.",
+    "Ek important conversation apne partner ya spouse se honi chahiye — jo unsaid hai woh relationship ko hollow kar raha hai. Aaj ke din hi baat karo.",
+    "Ek friend ko professional help ki zaroorat hai — aap pehchante ho par ignore kar rahe ho. Ek baar seedha poochho — aapki yeh concern unki zindagi badal sakti hai.",
+    "Ek naye city ya area mein visit ya shift hone ka chance hai — is possibility ko khule dil se lena. Change scary lagta hai par yeh aapke liye growth ka door khol sakta hai.",
+    "Aapke bachpan ka ek sapna — jo aapne bahut time pehle chhod diya — uski ek jhalkk zindagi mein phir aane wali hai. Is baar mat chhodna.",
+    "Ek training, workshop ya online course mein enroll karo — yeh cost ek investment hai na expense. Sirf 3 mahine mein aap khud result dekh paoge.",
+    "Apne bade decisions mein bachhon ya younger generation ki advice bhi lena shuru karo — unka perspective aapko ek aisa angle dikhayega jo aap miss kar rahe ho.",
+    "Ek unexpected recognition ya award type ka moment aane wala hai — publicly ya privately. Aapki kisi purani mehnat ko acknowledge kiya jaayega jab aap least expect karoge.",
+    "Rishton mein expectations kam karo, gratitude zyada karo — ek simple shift jo aapki daily happiness 10 guna badha degi. Try it for just one week.",
+    "Ek naya neighbor, colleague ya acquaintance aapke life mein ek important role nibhane wala hai — pehchaan ke rakhna, yeh connection valuable hai.",
+    "Aapka ek bada fear hai jo aapko ek important decision lene se rok raha hai. Woh fear 80% false hai — ek baar seedha face karo, toot jaayega.",
+    "Apni anniversary ya koi purani important date ko special banao is saal — sirf ek thoughtful gesture se. Yeh relationships mein ek naya warmth laayega."
+  ],
+  senior: [
+    "Aapki zindagi mein ek aisi mulaqat aane wali hai jo aapko feel karaayegi ki aapka presence kitna valuable hai logon ke liye. Yeh suni sunaayi baat nahi hogi — seedha experience hoga.",
+    "Ek naati ya younger family member aapke liye kuch special karne ki planning kar raha/rahi hai. Jo surprise aane wala hai woh aapke dil ko bahut warm karega.",
+    "Ek purana dost ya rishtedar se contact hoga jisse baar baar yaad karte the — yeh connection phir se jeevit hogi aur aapko bahut khushi milegi.",
+    "Health mein ek improvement aane wali hai — jo pain ya discomfort chal raha tha woh thoda kam hoga. Doctor ki advice follow karte raho, farak dikhenga.",
+    "Aapke andar jo wisdom hai woh log sun-na chahte hain — likhna shuru karo, video banao ya simply ghar mein bachhon se share karo. Yeh legacy bahut important hai.",
+    "Ek pilgrimage, trip ya kisi special jagah jaane ka sapna hai jo bahut time se pending hai — woh jald poora hone wala hai. Preparations shuru karo.",
+    "Ghar mein ek renovation ya beautification aane wali hai jo environment ko bahut positive banayega. Jo jagah thakaan ki thi woh naye roop mein aayegi.",
+    "Ek financial ya legal matter mein aapko ek family member ki help milegi — iska koi burden mat lo, yeh pyaar ka ek form hai.",
+    "Aapki koi ek adat — subah ghoomne jaana, pooja karna ya koi bhi — kisi aur ko inspire kar rahi hai. Aap jaante bhi nahi kitna positive influence hai aapka.",
+    "Ek grandchild ya younger person aapke paas apni problem lekar aayega — aapki advice unke liye gold hogi. Dhairye se suno aur dil se jawab do.",
+    "Ek aisi khushi aane wali hai jo bahut arsa pehle last baar mili thi — shayad koi family announcement ya success news. Yeh pure ghar ka atmosphere badal dega.",
+    "Apni life story ke kuch hisse jo aapne kabhi share nahi kiye — unhe kisi trusted insaan ko batao. Yeh not just therapeutic hai, yeh ek precious gift hogi sunne wale ke liye.",
+    "Ek pehle se chhodi hui hobby — painting, cooking, gardening, stitching — ek baar phir se shuru karne ka samay aaya hai. Hands aur mind dono active rahenge.",
+    "Aapke haath mein ek chhoti si takleef hai jo dhyan maang rahi hai — please doctor se dikhao. Early attention se yeh badi problem nahi banegi.",
+    "Ek family gathering ya function mein aap sabke centre of attention honge — aapki baat, aapki presence, aapka ashirwaad sab kuch seek karenge.",
+    "Ek purani photo ya yaad aapke paas aayegi — shayad drawer mein se ya kisi WhatsApp se. Yeh nostalgia pure dil ko warm karega.",
+    "Nayi technology — smartphone, video call ya koi app — seekhna abhi bhi possible hai. Ek baar properly sikha toh family se connection bahut easy ho jaayega.",
+    "Aapka ek achha aam mauka hai khud ke liye kuch kharidne ya kuch enjoy karne ka — please woh karo. Sirf doosron ke liye jeena band karo, khud bhi deserve karte ho.",
+    "Ghar mein ek naya member — baby, pet ya koi naya insaan — aane wala hai jo pure ghar mein nai khushiyan laayega.",
+    "Ek financial decision mein aapka anubhav bahut kaam aayega — family members aapki advice maangenge. Jo intuition hai woh trust karo, yahi sahi answer hai.",
+    "Aapke ashirwaad ka bahut zyada wajan hai — jo bhi aap dil se maango woh hota hai. Apne pyaar ke logon ke liye dil se dua karo, kaam aayega.",
+    "Ek morning routine mein ek chhota sa change — 5 min meditation ya 10 min slow walking — aapki energy aur mood pe dramatic farak dalega.",
+    "Aapne apni zindagi mein bahut kuch sacrifice kiya hai doosron ke liye — ab ek wish sirf apni karo. Aap deserve karte ho happiness.",
+    "Ek neighbor ya community member ko aapki help ki zaroorat hai — aap pooch ke dekho. Yeh ek chhota gesture hoga par uss insaan ke liye bahut bada hoga.",
+    "Ek book, serial ya movie ka recommendation aayega jisko log baar baar bol rahe honge — iss baar zaroor dekho ya padho. Bahut kuch relate karega aapki zindagi se.",
+    "Aapka ek naati ya young family member aapke jaisa banne ki koshish kar raha hai — role model ho aap unke liye. Yeh realize hoga kisi ki baat se.",
+    "Ek doctor appointment ya health test jo baar baar postpone ho raha hai — is baar mat karo. Jaldi jaao, agar sab theek hai toh mind pe se boj utrega.",
+    "Ek chhoti si misunderstanding family mein hai jo aapke ek kadam se thik ho sakti hai. Pehle step lene mein age nahi, wisdom bolta hai.",
+    "Aapki aankhon mein ek shine hai jo log notice karte hain — yeh aapka life experience aur warmth hai. Khud ko kabhi underestimate mat karo.",
+    "Ek raat ek aisi neend aayegi jisme aap kitne saalon baad fresh aur energetic feel karoge. Woh din bahut achha jaayega — celebrate karo us feeling ko."
+  ]
+};
+
+const colors = [
+  "Sunahri (Golden)", "Neela (Blue)", "Laal (Red)", "Hara (Green)",
+  "Jaamuni (Purple)", "Narangi (Orange)", "Gulabi (Pink)", "Safed (White)",
+  "Peela (Yellow)", "Aasmani (Sky Blue)"
+];
+
+const moods = [
+  "Khud par bharosa rakhein — aap capable hain jitna aap sochte hain, ussse kahin zyada.",
+  "Shant raho, achha waqt aane wala hai — sabr hi asli power hai.",
+  "Aaj ek naya kadam uthao — journey hazaron mile ki bhi ek qadam se hi shuru hoti hai.",
+  "Positive sochein, positive paayein — aapki soch hi aapki reality banati hai.",
+  "Apne sapno ka peecha karo — rasta khud ban jaata hai jab niyyat sachchi ho.",
+  "Musibat mein bhi ek lesson chhupa hota hai — dhyaan se dekho.",
+  "Jo aapke haath se gaya woh aapka tha hi nahi — jo aana hai woh zaroor aayega.",
+  "Ek baar dil se koshish karo — sirf ek baar — aur dekho kya hota hai.",
+  "Aaj jo beej booge woh kal ka ped ban sakta hai — shuruaat karo.",
+  "Dusron ki khushi mein apni khushi dhoondo — yeh formula kabhi galat nahi hota."
+];
+
+let userName = "", userDob = "";
+let paymentTimer = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function getAge(dob) {
+  if (!dob) return 25;
+  const birth = new Date(dob);
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+  return age;
+}
+
+function getAgeGroup(age) {
+  if (age < 20) return 'teen';
+  if (age < 40) return 'youngAdult';
+  if (age < 60) return 'middleAge';
+  return 'senior';
+}
+
+function getAgeGroupLabel(group) {
+  const labels = {
+    teen: 'Yuva Bhavishya (13-19)',
+    youngAdult: 'Nayi Raahein (20-39)',
+    middleAge: 'Anubhav Ka Saar (40-59)',
+    senior: 'Gyaan Ki Jyot (60+)'
+  };
+  return labels[group] || '';
+}
+
+function getSeed(name, dob) {
+  const str = name + dob + new Date().toDateString();
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function typeText(el, text, speed = 22) {
+  el.innerHTML = "";
+  let i = 0;
+  (function typing() {
+    if (i < text.length) {
+      el.innerHTML += text.charAt(i++);
+      setTimeout(typing, speed);
+    }
+  })();
+}
+
+function copyUPI() {
+  playClick();
+  navigator.clipboard.writeText("8467009086@fam").then(() => {
+    alert("UPI ID copy ho gaya!");
+  }).catch(() => {
+    alert("UPI ID: 8467009086@fam");
+  });
+}
+
+function openUPI() {
+  playClick();
+  window.location.href = "upi://pay?pa=8467009086@fam&pn=FuturePredictor&am=30&cu=INR&tn=FuturePrediction";
+}
+
+function agreeAndContinue() {
+  playClick();
+  // Start music on first user interaction
+  if (!musicPlaying) startBackgroundMusic();
+  showScreen('screen-form');
+}
+
+function goToPayment() {
+  playClick();
+  userName = document.getElementById("name").value.trim();
+  userDob  = document.getElementById("dob").value;
+  if (!userName || !userDob) {
+    alert("Kripya apna naam aur date of birth zaroor bharein.");
+    return;
+  }
+  showScreen('screen-payment');
+  startPaymentTimer();
+}
+
+function startPaymentTimer() {
+  const doneBtn = document.getElementById('done-btn');
+  doneBtn.style.display = 'none';
+  let seconds = 20;
+  if (paymentTimer) clearInterval(paymentTimer);
+  paymentTimer = setInterval(() => {
+    seconds--;
+    if (seconds <= 0) {
+      clearInterval(paymentTimer);
+      doneBtn.style.display = 'block';
+    }
+  }, 1000);
+}
+
+function verifyPayment() {
+  playPaymentDone();
+  showScreen('screen-verify');
+  const steps = ['vs1', 'vs2', 'vs3', 'vs4'];
+  let i = 0;
+  steps.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active', 'done');
+  });
+  function nextStep() {
+    if (i < steps.length) {
+      if (i > 0) {
+        document.getElementById(steps[i-1]).classList.remove('active');
+        document.getElementById(steps[i-1]).classList.add('done');
+      }
+      document.getElementById(steps[i]).classList.add('active');
+      playClick();
+      i++;
+      setTimeout(nextStep, 1100);
+    } else {
+      document.getElementById(steps[steps.length - 1]).classList.remove('active');
+      document.getElementById(steps[steps.length - 1]).classList.add('done');
+      setTimeout(() => {
+        showScreen('screen-loading');
+        setTimeout(showResult, 2500);
+      }, 700);
+    }
+  }
+  nextStep();
+}
+
+function showResult() {
+  playSuspenseReveal();
+  const age      = getAge(userDob);
+  const group    = getAgeGroup(age);
+  const preds    = predictionGroups[group];
+  const seed     = getSeed(userName, userDob);
+
+  const prediction = preds[seed % preds.length];
+  const luckyColor = colors[seed % colors.length];
+  const luckyNum   = (seed % 100) + 1;
+  const advice     = moods[seed % moods.length];
+
+  document.getElementById("welcome").innerText     = "Namaste, " + userName + " ";
+  document.getElementById("ageGroup").innerText    = "Category: " + getAgeGroupLabel(group);
+  document.getElementById("luckyColor").innerText  = " Lucky Color: " + luckyColor;
+  document.getElementById("luckyNumber").innerText = " Lucky Number: " + luckyNum;
+  document.getElementById("extra").innerText       = "✨ Advice: " + advice;
+
+  showScreen('screen-result');
+  typeText(document.getElementById("prediction"), " " + prediction);
+}
+
+function shareResult() {
+  const text = document.getElementById("prediction").innerText;
+  if (navigator.share) {
+    navigator.share({ title: "Mera Bhavishya — Future Predictor", text: text });
+  } else {
+    alert("Sharing supported nahi hai — manually copy karein:\n\n" + text);
+  }
+}
+
+function tryAgain() {
+  document.getElementById("name").value     = "";
+  document.getElementById("dob").value      = "";
+  document.getElementById("color").value    = "";
+  document.getElementById("food").value     = "";
+  document.getElementById("wearing").value  = "";
+  document.getElementById('done-btn').style.display = 'none';
+  showScreen('screen-form');
+}
+</script>
+</body>
+  </html>
